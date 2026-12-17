@@ -1,11 +1,11 @@
 # Technical writing portfolio
 
-Every sample here was built hands-on, on a real system. I tested the
-Open Library and Europeana APIs live in Postman and documented edge
-cases their official docs don't cover. The case study shows how I got
-my tablet's rear camera working on Linux. My Fedora tutorial rewrite is
-live on Fedora Docs, and the DITA sample shows the same tutorial as
-structured topics.
+Every sample here was built hands-on, on a real system.
+I tested the Open Library and Europeana APIs live, in Postman and Python, 
+and documented edge cases their official docs don't cover.
+The case study shows how I got my tablet's rear camera working on Linux.
+My Fedora tutorial rewrite is live on Fedora Docs, 
+and the DITA sample shows the same tutorial as structured topics.
 
 ---
 
@@ -15,8 +15,8 @@ structured topics.
 
 [Rear camera on the Dell Latitude 7320 Detachable](./case-study-linux-camera/linux-camera-case-study)
 
-I found what powers the camera, proved each value with a control test,
-and sent two driver fixes to the kernel maintainers.
+I found what powers the camera, proved each value with a control test, 
+and sent two driver fixes that are now in kernel review. 
 The full investigation log and the patches are linked.
 
 

@@ -4,10 +4,10 @@ title: Europeana Search API quick reference
 sidebar_position: 1
 ---
 
-
 # Europeana Search API quick reference
 
-This reference covers the specific parts of the Europeana Search API used in the companion tutorial, [Build a command-line search tool with the Europeana API](./tutorial.md). It summarizes the endpoint, request parameters, response fields, error codes, and rights values. 
+This reference covers the specific parts of the Europeana Search API used in the companion tutorial, [Build a command-line search tool with the Europeana API](./tutorial.md).
+It summarizes the endpoint, request parameters, response fields, error codes, and rights values.
 
 For the complete API, see the official [Europeana APIs documentation](https://europeana.atlassian.net/wiki/spaces/EF/pages/2385313793/Europeana+APIs+Documentation).
 
@@ -17,14 +17,15 @@ For the complete API, see the official [Europeana APIs documentation](https://eu
 GET https://api.europeana.eu/record/v2/search.json
 ```
 
-Requests are authenticated with an API key passed as the `wskey` query parameter. Responses are JSON.
+Requests are authenticated with an API key passed as the `wskey` query parameter.
+Responses are JSON.
 
 ## API keys
 
 | Key type | Intended use |
 |---|---|
-| **Personal API key** | Learning, testing, and personal use |
-| **Project API key** | Production applications with higher request rates |
+| **Personal API key** | Learning, testing, and personal use. |
+| **Project API key** | Production applications with higher request rates. |
 
 Register a key at [europeana.eu/en/account/api-keys](https://europeana.eu/en/account/api-keys).
 
@@ -32,7 +33,7 @@ Register a key at [europeana.eu/en/account/api-keys](https://europeana.eu/en/acc
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `query` | string | Yes | Keyword search across all fields. Because it matches text anywhere, prefer specific terms ( `ancient greek amphora`) over general ones (`greek vase`) to avoid returning modern objects. |
+| `query` | string | Yes | Keyword search across all fields. Because it matches text anywhere, prefer specific terms (`ancient greek amphora`) over general ones (`greek vase`) to avoid returning modern objects. |
 | `wskey` | string | Yes | Your API key. |
 | `rows` | integer | No | Number of results per response. Default: `12`. |
 | `qf` | string | No | Additional query filter in `FIELD:value` form. For example, `TYPE:IMAGE` returns only image records. |
@@ -65,7 +66,7 @@ The API pages through result sets with a cursor:
 | Field | Type | Description |
 |-------|------|-------------|
 | `country` | array | The country where the physical artifact is currently located. |
-| `dataProvider` | array |The institution holding the physical item. |
+| `dataProvider` | array | The institution holding the physical item. |
 | `dcTitleLangAware` | object | Titles keyed by language code (for example, `en`, `ro`). The `en` key is absent when the institution provides no English metadata; fall back to `title`. |
 | `edmIsShownBy` | array | Direct URL to the full-quality media file at the source institution. Distinct from `edmPreview`. |
 | `edmPreview` | array | URL of a Europeana-hosted thumbnail. Display is governed by `previewNoDistribute`. |
@@ -104,7 +105,9 @@ The API pages through result sets with a cursor:
 }
 ```
 
-In this record, `dcTitleLangAware` has no `en` key and `edmTimespanLabel` is absent. Both situations are common.
+In this record, `dcTitleLangAware` has no `en` key and `edmTimespanLabel` is absent.
+Both situations are common.
+The query strings that carry your API key are removed from `guid` and `link` in this example.
 
 ## Errors
 
@@ -115,7 +118,9 @@ In this record, `dcTitleLangAware` has no `en` key and `edmTimespanLabel` is abs
 
 ## Rights and reusability
 
-The `reusability` request parameter filters results by license category. The `rights` response field states each item's exact license. In short: **the filter controls *which* items you get back; the field tells you the exact rules for *using* them.**
+The `reusability` request parameter filters results by license category.
+The `rights` response field states each item's exact license.
+In short: **the filter controls *which* items you get back; the field tells you the exact rules for *using* them.**
 
 | `reusability` value | What it returns |
 |---------------------|-----------------|
@@ -123,14 +128,16 @@ The `reusability` request parameter filters results by license category. The `ri
 | `restricted` | Items that permit reuse with restrictions (such as non-commercial use). |
 | `permission` | Items that require the rights holder's explicit permission. |
 
-Common `rights` values:
+The most common `rights` values across Europeana, from most to least used (December 2026):
 
 | License URL | Meaning |
 |-------------|---------|
-| `http://creativecommons.org/publicdomain/mark/1.0/` | Public domain — no restrictions. |
-| `http://creativecommons.org/licenses/by/4.0/` | CC BY — free to use with attribution. |
-| `http://creativecommons.org/licenses/by-nc/4.0/` | CC BY-NC — non-commercial use only. |
 | `http://rightsstatements.org/vocab/InC/1.0/` | In copyright — permission required. |
+| `http://creativecommons.org/publicdomain/mark/1.0/` | Public Domain Mark — no known copyright restrictions. |
+| `http://creativecommons.org/publicdomain/zero/1.0/` | CC0 — the rights holder waives all rights; free to use for any purpose. |
+| `http://creativecommons.org/licenses/by/4.0/` | CC BY — free to use with attribution. |
+| `http://creativecommons.org/licenses/by-nc-nd/4.0/` | CC BY-NC-ND — non-commercial use only, with attribution and no changes. |
+| `http://creativecommons.org/licenses/by-sa/4.0/` | CC BY-SA — free to use with attribution; share changes under the same license. |
 
 ## See also
 

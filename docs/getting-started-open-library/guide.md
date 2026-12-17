@@ -1,6 +1,6 @@
 ---
 id: open-library-guide
-title: Getting started with the Open Library API
+title: "Open Library API: Search for books and authors"
 sidebar_position: 1
 ---
 # Open Library API: Search for books and authors
@@ -18,8 +18,7 @@ This guide shows you how to complete the core research workflow:
 
 Before you begin, make sure you have the following:
 
-- **An HTTP client.** You can run the examples using `curl`,
-  [Postman](https://www.postman.com/downloads/), or any other client that sends HTTP requests.
+- **An HTTP client.** You can run the examples using `curl`, [Postman](https://www.postman.com/downloads/), or any other client that sends HTTP requests.
 - **An internet connection.** No API key or account is required.
 - **Familiarity with JSON.** All API responses return JSON.
 
@@ -34,8 +33,8 @@ This guide uses two base URLs:
 
 Add each endpoint path to the relevant base URL.
 
-Any request can return `503 Service Unavailable` if Open
-Library is temporarily down. Wait and retry, increasing the delay each time.
+Any request can return `503 Service Unavailable` if Open Library is temporarily down.
+Wait and retry, increasing the delay each time.
 
 ## Step 1: Search for a book
 
@@ -56,10 +55,8 @@ GET https://openlibrary.org/search.json
 | `title`   | `title=republic` | Filters by title.                    |
 | `limit`   | `limit=5`        | Sets the maximum number of results.  |
 
-Text parameters (`q`, `author`, `title`) accept any value without validation,
-and unknown parameters are ignored rather than rejected. Numeric parameters
-like `limit` must receive a number, or the API returns `422` (see
-[Error responses](#error-responses)).
+Text parameters (`q`, `author`, `title`) accept any value without validation, and unknown parameters are ignored rather than rejected.
+Numeric parameters like `limit` must receive a number, or the API returns `422` (see [Error responses](#error-responses)).
 
 ### Send a request
 
@@ -77,8 +74,8 @@ curl "https://openlibrary.org/search.json?author=plato&title=republic&limit=5"
 
 ### Interpret the response
 
-A successful request returns `200 OK` with a JSON body. The following example
-shows a partial response for `?q=republic`:
+A successful request returns `200 OK` with a JSON body.
+The following example shows a partial response for `?q=republic`:
 
 ```json
 {
@@ -104,46 +101,44 @@ shows a partial response for `?q=republic`:
 }
 ```
 
-| Field                  | Type    | Description                                                                                                        |
-|------------------------|---------|--------------------------------------------------------------------------------------------------------------------|
-| `numFound`             | integer | Total number of matching works.                                                                                    |
-| `docs`                 | array   | Works matching your search query.                                                                                  |
-| `docs[].author_key`    | array   | Unique identifiers for each author, as used internally by Open Library.                                            |
-| `docs[].author_name`   | array   | Author names, which often appear in non-Latin scripts.                                                             |
-| `docs[].cover_i`       | integer | A single cover image ID for this work. See [Display cover images and author photos](#display-cover-images-and-author-photos).|
-| `docs[].ebook_access`  | string  | Public accessibility status of the full text. See the following table for possible values.                                   |
-| `docs[].edition_count` | integer | Number of published editions. A higher count generally reflects a longer publication history.                                |
-| `docs[].key`           | string  | Unique identifier for the work. You use this in [Step 2](#step-2-retrieve-a-specific-work).                                  |
-| `docs[].title`         | string  | Title of the work, which often appears in a non-Latin script.                                                                |
+| Field                  | Type    | Description |
+|------------------------|---------|-------------|
+| `numFound`             | integer | Total number of matching works. |
+| `docs`                 | array   | Works matching your search query. |
+| `docs[].author_key`    | array   | Unique identifiers for each author, as used internally by Open Library. |
+| `docs[].author_name`   | array   | Author names, which often appear in non-Latin scripts. |
+| `docs[].cover_i`       | integer | A single cover image ID for this work. See [Display cover images and author photos](#display-cover-images-and-author-photos). |
+| `docs[].ebook_access`  | string  | Public accessibility status of the full text. See the following table for possible values. |
+| `docs[].edition_count` | integer | Number of published editions. A higher count generally reflects a longer publication history. |
+| `docs[].key`           | string  | Unique identifier for the work. You use this in [Step 2](#step-2-retrieve-a-specific-work). |
+| `docs[].title`         | string  | Title of the work, which often appears in a non-Latin script. |
 
-**Handle non-Latin characters.** Open Library stores text fields, including
-`author_name` and `title`, exactly as they appear in its database, often in
-their original scripts. For example, searching for "republic" may return
-`"title": "πολιτεία"` — the ancient Greek form. Make sure your application can
-handle and display non-Latin characters in these fields.
+**Handle non-Latin characters.**
+Open Library stores text fields, including `author_name` and `title`, exactly as they appear in its database, often in their original scripts.
+For example, searching for "republic" may return `"title": "πολιτεία"` — the ancient Greek form.
+Make sure your application can handle and display non-Latin characters in these fields.
 
 **Understand `ebook_access` values.**
 
-| Value           | Description                                               |
-|-----------------|--------------------------------------------------------- -|
-| `public`        | Fully accessible with no restrictions.                    |
-| `borrowable`    | Available through the Internet Archive lending program.   |
-| `printdisabled` | Accessible only to users with print disabilities.         |
-| `no_ebook`      | No digital version available                              |
+| Value           | Description                                             |
+|-----------------|---------------------------------------------------------|
+| `public`        | Freely readable through the Internet Archive.           |
+| `borrowable`    | Available through the Internet Archive lending program. |
+| `printdisabled` | Accessible only to users with print disabilities.       |
+| `no_ebook`      | No digital version available.                           |
 
-Ancient Greek and Latin works are in the public domain, but modern translations
-are not. A recent English translation of the *Republic* likely returns
-`"ebook_access": "borrowable"`, even though Plato's original text is thousands
-of years old.
+Ancient Greek and Latin works are in the public domain, but modern translations are not.
+A recent English translation of the *Republic* likely returns `"ebook_access": "borrowable"`, even though Plato's original text is thousands of years old.
 
-**Save the `key` value from your first result.** It looks like `/works/OL51831W` —
-keep just the ID at the end (`OL51831W`). You'll use it in the next step.
+**Save the `key` value from your first result.**
+It looks like `/works/OL51831W` — keep just the ID at the end (`OL51831W`).
+You'll use it in the next step.
 
 ### Error responses
 
-| Status code                | Cause                                                                     | What to do                                       |
-|----------------------------|---------------------------------------------------------------------------|--------------------------------------------------|
-| `422 Unprocessable Entity` | A parameter value has the wrong type (for example, a non-numeric `limit`).| Pass a number to numeric parameters like `limit`.|
+| Status code                | Cause                                                                      | What to do                                        |
+|----------------------------|----------------------------------------------------------------------------|---------------------------------------------------|
+| `422 Unprocessable Entity` | A parameter value has the wrong type (for example, a non-numeric `limit`). | Pass a number to numeric parameters like `limit`. |
 
 ## Step 2: Retrieve a specific work
 
@@ -165,8 +160,8 @@ curl "https://openlibrary.org/works/OL51831W.json"
 
 ### Interpret the response
 
-A successful request returns `200 OK`. The following example shows a partial
-response for the *Republic* (`OL51831W`):
+A successful request returns `200 OK`.
+The following example shows a partial response for the *Republic* (`OL51831W`):
 
 ```json
 {
@@ -187,16 +182,16 @@ response for the *Republic* (`OL51831W`):
 }
 ```
 
-| Field            | Description                                                                                                |
-|------------------|------------------------------------------------------------------------------------------------------------|
-| `description`    | Summary of the work. For the format, see the note below.                                                   |
-| `authors`        | Author references. Each contains a `key` you use in [Step 3](#step-3-retrieve-author-details).             |
-| `covers`         | Cover image IDs. See [Display cover images and author photos](#display-cover-images-and-author-photos).    |
-| `subject_people` | Historical figures referenced in the work.                                      |
-| `subject_times`  | Historical periods associated with the work.                                     |
+| Field            | Description |
+|------------------|-------------|
+| `description`    | Summary of the work. For the format, see the note below. |
+| `authors`        | Author references. Each contains a `key` you use in [Step 3](#step-3-retrieve-author-details). |
+| `covers`         | Cover image IDs. See [Display cover images and author photos](#display-cover-images-and-author-photos). |
+| `subject_people` | Historical figures referenced in the work. |
+| `subject_times`  | Historical periods associated with the work. |
 
-**Handle two `description` formats.** The `description` field returns either a
-plain string or an object:
+**Handle two `description` formats.**
+The `description` field returns either a plain string or an object:
 
 ```json
 "description": "The Republic is Plato's most famous work..."
@@ -209,12 +204,11 @@ plain string or an object:
 }
 ```
 
-Check the type before accessing the value; otherwise your code will fail on
-one of the two formats.
+Check the type before you read the value.
+Otherwise, your code fails on one of the two formats.
 
-**Handle duplicate `subject_people` and `subject_times` entries.** Because both
-fields combine data from multiple library cataloging traditions, the same entity
-often appears more than once in different formats or languages:
+**Handle duplicate `subject_people` and `subject_times` entries.**
+Because both fields combine data from multiple library cataloging traditions, the same entity often appears more than once in different formats or languages:
 
 ```json
 "subject_people": [
@@ -224,22 +218,21 @@ often appears more than once in different formats or languages:
 ]
 ```
 
-Before displaying these entries in your UI, de-duplicate or group them.
+Before displaying these entries in your UI, deduplicate or group them.
 
-**Save the author key from the work's `authors` array.** Each entry's
-`author.key` looks like `/authors/OL12823A`. Keep just the ID (`OL12823A`) to
-use in the next step.
+**Save the author key from the work's `authors` array.**
+Each entry's `author.key` looks like `/authors/OL12823A`.
+Keep just the ID (`OL12823A`) to use in the next step.
 
 ### Error responses
 
-| Status code     | Cause                                      | What to do                                         |
-|-----------------|--------------------------------------------|----------------------------------------------------|
-| `404 Not Found` | The work ID does not exist in Open Library. | Confirm the ID came from a Step 1 search response.|
+| Status code     | Cause                                       | What to do                                         |
+|-----------------|---------------------------------------------|----------------------------------------------------|
+| `404 Not Found` | The work ID does not exist in Open Library. | Confirm the ID came from a Step 1 search response. |
 
 ## Step 3: Retrieve author details
 
-Use the author key from Step 2 to retrieve the author's biography, dates, and
-external identifiers.
+Use the author key from Step 2 to retrieve the author's biography, dates, and external identifiers.
 
 ### HTTP request
 
@@ -257,8 +250,8 @@ curl "https://openlibrary.org/authors/OL12823A.json"
 
 ### Interpret the response
 
-A successful request returns `200 OK`. The following example shows a partial
-response:
+A successful request returns `200 OK`.
+The following example shows a partial response:
 
 ```json
 {
@@ -287,30 +280,31 @@ response:
 }
 ```
 
-| Field             | Description                                                                                                |
-|-------------------|------------------------------------------------------------------------------------------------------------|
-| `alternate_names` | Other names the author is known by, including non-Latin scripts.                                           |
-| `remote_ids`      | Cross-references to external databases. See the following table for details.                               |
-| `photos`          | Author photo IDs. See Display cover images and author photos. A value of -1 means no photo exists. Before building a URL, filter out this value.|
-| `death_date`      | Date of death. The format varies, and this field may be absent.                                                                                 |
+| Field             | Description |
+|-------------------|-------------|
+| `alternate_names` | Other names the author is known by, including non-Latin scripts. |
+| `remote_ids`      | Cross-references to external databases. See the following table for details. |
+| `photos`          | Author photo IDs. See [Display cover images and author photos](#display-cover-images-and-author-photos). A value of `-1` means no photo exists. Before building a URL, filter out this value. |
+| `death_date`      | Date of death. The format varies, and this field may be absent. |
 | `bio`             | Biography. This field returns either a plain string or an object, similar to the `description` field in [Step 2](#step-2-retrieve-a-specific-work). |
-| `name`            | Author's full name                                                                                                                                  |
-| `birth_date`      | Date of birth. The format varies and may be approximate or absent for ancient authors.                                                              |
+| `name`            | Author's full name. |
+| `birth_date`      | Date of birth. The format varies and may be approximate or absent for ancient authors. |
 
-**Use `remote_ids` to link to external sources.** This field is particularly
-useful if you're building a research tool — it lets you link an author profile
-to authoritative external databases without additional searching. For example:
+**Use `remote_ids` to link to external sources.**
+This field is particularly useful if you're building a research tool — it lets you link an author profile to authoritative external databases without additional searching.
+For example:
 
 | Identifier          | Description                                                 |
 |---------------------|-------------------------------------------------------------|
 | `project_gutenberg` | Links to freely accessible texts on Project Gutenberg.      |
 | `wikidata`          | Links to Wikidata's multilingual structured knowledge base. |
 
-Not every author has all identifiers populated. Before using a field, check if it exists.
+Not every author has all identifiers populated.
+Before using a field, check whether it exists.
 
-**Handle missing fields gracefully.** For ancient authors, many fields —
-including `bio`, `birth_date`, and `death_date` — may be null or absent. Your
-application must handle both null and missing fields without throwing an error.
+**Handle missing fields gracefully.**
+For ancient authors, many fields — including `bio`, `birth_date`, and `death_date` — may be null or absent.
+Your application must handle both null and missing fields without throwing an error.
 
 ### Retrieve all works by an author
 
@@ -320,13 +314,12 @@ Once you have the author key, retrieve all works associated with that author:
 curl "https://openlibrary.org/authors/OL12823A/works.json"
 ```
 
-This lets users start from a single text and discover an author's entire
-body of work in one request.
+This lets users start from a single text and discover an author's entire body of work in one request.
 
 ### Error responses
 
-| Status code     | Cause                                        | What to do                                        |
-|-----------------|----------------------------------------------|---------------------------------------------------|
+| Status code     | Cause                                         | What to do                                       |
+|-----------------|-----------------------------------------------|--------------------------------------------------|
 | `404 Not Found` | The author ID does not exist in Open Library. | Confirm the ID came from a Step 2 work response. |
 
 ## Next steps
@@ -341,57 +334,50 @@ To browse all works in a specific category, use the subjects endpoint:
 curl "https://openlibrary.org/subjects/ancient_greek_literature.json"
 ```
 
-This enables category-level browsing, letting users explore an entire
-literary tradition without knowing specific titles.
+This enables category-level browsing, letting users explore an entire literary tradition without knowing specific titles.
 
-**Handle inconsistent subject taxonomy.** Open Library's subject tags are
-community-contributed. The same body of literature may be cataloged under
-different tags depending on who added the record:
+**Handle inconsistent subject taxonomy.**
+Open Library's subject tags are community-contributed.
+The same body of literature may be cataloged under different tags depending on who added the record:
 
--`greek_literature`         
--`classical_literature`     
--`ancient_philosophy`       
--`ancient_greek_literature` 
+- `greek_literature`
+- `classical_literature`
+- `ancient_philosophy`
+- `ancient_greek_literature`
 
-For comprehensive results, run parallel requests across multiple subject
-endpoints and merge the results in your application.
+For comprehensive results, run parallel requests across multiple subject endpoints and merge the results in your application.
 
 ---
 
 ### Retrieve editions of a work
 
-A work is the abstract text (for example, the *Republic*). 
-An edition is a specific published version, such as an *Oxford Classics translation*
-with a particular ISBN and page count.
+A work is the abstract text (for example, the *Republic*).
+An edition is a specific published version, such as a Penguin Classics translation with a particular ISBN and page count.
 
-To retrieve all editions of a work, use the work key from
-[Step 2](#step-2-retrieve-a-specific-work):
+To retrieve all editions of a work, use the work key from [Step 2](#step-2-retrieve-a-specific-work):
 
 ```bash
 curl "https://openlibrary.org/works/OL51831W/editions.json"
 ```
 
-**Use the work key, not the author key.** Passing an author key to this
-endpoint returns `404 Not Found` error. Before constructing a request, verify which key type you are using.
+**Use the work key, not the author key.**
+Passing an author key to this endpoint returns a `404 Not Found` error.
+Before constructing a request, verify which key type you are using.
 
 ---
 
 ### Display cover images and author photos
 
-Both works and authors can have associated images. Works have **cover images**
-(from the `covers` field in [Step 2](#step-2-retrieve-a-specific-work)); authors
-have **photos** (from the `photos` field in
-[Step 3](#step-3-retrieve-author-details)). Both use the same image endpoint and
-ID pattern.
+Both works and authors can have associated images.
+Works have **cover images** (from the `covers` field in [Step 2](#step-2-retrieve-a-specific-work)); authors have **photos** (from the `photos` field in [Step 3](#step-3-retrieve-author-details)).
+Both use the same image endpoint and ID pattern.
 
 ```http
 GET https://covers.openlibrary.org/b/id/{id}-{size}.jpg
 ```
 
-Replace `{id}` with a numeric ID from the `covers` array
-([Step 2](#step-2-retrieve-a-specific-work)) or the `photos` array
-([Step 3](#step-3-retrieve-author-details)). Replace `{size}` with one of the
-following values:
+Replace `{id}` with a numeric ID from the `covers` array ([Step 2](#step-2-retrieve-a-specific-work)) or the `photos` array ([Step 3](#step-3-retrieve-author-details)).
+Replace `{size}` with one of the following values:
 
 | Value | Description |
 |-------|-------------|
@@ -399,29 +385,35 @@ following values:
 | `M`   | Medium      |
 | `L`   | Large       |
 
-**Display a work's cover image.** Use a numeric ID from the work's `covers`
-array (for example, `14418448`):
+**Display a work's cover image.**
+Use a numeric ID from the work's `covers` array (for example, `14418448`):
 
 ```bash
 curl "https://covers.openlibrary.org/b/id/14418448-M.jpg" --output cover.jpg
 ```
 
-**Display an author's photo.** Use a numeric ID from the author's `photos`
-array (for example, `6457448`):
+**Display an author's photo.**
+Use a numeric ID from the author's `photos` array (for example, `6457448`):
 
 ```bash
 curl "https://covers.openlibrary.org/b/id/6457448-M.jpg" --output photo.jpg
 ```
 
-**Handle missing photos.** Unlike `covers`, the `photos` array can contain
-`-1` as a placeholder when no photo exists:
+**Handle missing photos.**
+Unlike `covers`, the `photos` array can contain `-1` as a placeholder when no photo exists:
 
 ```json
 "photos": [6457448, 3366955, -1]
 ```
 
-Before constructing an image URL, filter out any `-1` value. Otherwise, the request
-returns a generic "image not found" placeholder instead of failing cleanly.
+Before constructing an image URL, filter out any `-1` value.
+Otherwise, the request returns `200 OK` with a tiny blank image instead of failing cleanly.
+
+To get a `404 Not Found` error for a missing image, add `?default=false` to the URL:
+
+```bash
+curl "https://covers.openlibrary.org/b/id/-1-M.jpg?default=false"
+```
 
 ---
 
@@ -433,28 +425,24 @@ If a user already knows a book's ISBN, you can retrieve the specific edition dir
 curl "https://openlibrary.org/isbn/9780140275360.json"
 ```
 
-This returns the edition associated with that ISBN, which is more precise than a
-keyword search when the exact publication matters.
+This returns the edition associated with that ISBN, which is more precise than a keyword search when the exact publication matters.
 
 ---
 
 ### Handle missing and inconsistently formatted data
 
-As you saw in [Step 2](#step-2-retrieve-a-specific-work) and
-[Step 3](#step-3-retrieve-author-details), some fields are inconsistently
-formatted or absent entirely. Before deploying your application, make sure it
-handles the following cases:
+As you saw in [Step 2](#step-2-retrieve-a-specific-work) and [Step 3](#step-3-retrieve-author-details), some fields are inconsistently formatted or absent entirely.
+Before deploying your application, make sure it handles the following cases:
 
-| Case                                                                         | Fields affected                                            |
-|------------------------------------------------------------------------------|------------------------------------------------------------|
-| A field returns a plain string or an object.                                 | `description`, `bio`                                       |
-| A field is `null` or absent entirely.                                      | `bio`, `birth_date`, `death_date`, `covers`, `description`   |
-| A work has no associated authors.                                             | `authors`                                                 |
-| Fields contain duplicates in multiple languages.                            | `subject_people`, `subject_times`                           |
+| Case                                             | Fields affected                                            |
+|--------------------------------------------------|------------------------------------------------------------|
+| A field returns a plain string or an object.     | `description`, `bio`                                       |
+| A field is `null` or absent entirely.            | `bio`, `birth_date`, `death_date`, `covers`, `description` |
+| A work has no associated authors.                | `authors`                                                  |
+| Fields contain duplicates in multiple languages. | `subject_people`, `subject_times`                          |
 
 ---
 
 ### Go further
 
-For the complete endpoint reference, see the
-[Open Library API documentation](https://openlibrary.org/developers/api).
+For the complete endpoint reference, see the [Open Library API documentation](https://openlibrary.org/developers/api).
